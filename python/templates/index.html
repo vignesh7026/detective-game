@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Word Hunt</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header-section">
+        <h1 class="header-title">Detective Word Hunt: The Murder of Lord Harrington</h1>
+    </div>
+
+    <div id="gameContent" class="content-section">
+        {% if page == 'briefing' %}
+            <p>{{ session.game_message }}</p>
+            <form method="POST" action="{{ url_for('game') }}" class="mt-8 flex justify-center">
+                <button type="submit" class="btn btn-primary" name="action" value="start">Begin Investigation</button>
+            </form>
+        {% elif page == 'status' %}
+            <div class="game-status">
+                {% if session.get('game_message') %}
+                    <p class="mb-4 text-center text-sm font-semibold text-green-400">{{ session.game_message }}</p>
+                {% endif %}
+                <h2 class="section-title">Crime Scenes</h2>
+                <ul>
+                    {% for scene, details in crime_scenes.items() %}
+                        <li>{{ loop.index }}. {{ scene }} ({{ 'SOLVED' if details.solved else 'UNSOLVED' }})</li>
+                    {% endfor %}
+                </ul>
+                <h2 class="section-title">Evidence Locker</h2>
+                <ul>
+                    {% if collected_evidence %}
+                        {% for item in collected_evidence %}
+                            <li>- {{ item }} 
+                                {% set key_evidence = ['GIFT', 'INHERITANCE'] %}
+                                {% if item in key_evidence %}<span class="text-green-400 font-bold">[KEY]</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    {% else %}
+                        <li>No evidence collected yet...</li>
+                    {% endif %}
+                </ul>
+                <h2 class="section-title">Suspects</h2>
+                <ul>
+                    {% for suspect in suspects %}
+                        <li>
+                            <strong>{{ loop.index }}. {{ suspect.name }}:</strong>
+                            <p class="text-xs text-gray-400 pl-4">{{ suspect.clue }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            {% if not session.get('game_over') %}
+                <form method="POST" action="{{ url_for('game') }}" class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <button type="submit" class="btn btn-primary" name="action" value="visit_scene">Visit a Crime Scene</button>
+                    <button type="submit" class="btn btn-primary" name="action" value="make_accusation">Make an Accusation</button>
+                    <button type="submit" class="btn btn-secondary" name="action" value="quit">Quit</button>
+                </form>
+            {% else %}
+                 <form method="GET" action="{{ url_for('home') }}" class="mt-8 flex justify-center">
+                    <button type="submit" class="btn btn-primary">Play Again</button>
+                </form>
+            {% endif %}
+
+        {% elif page == 'visit' %}
+            <h2 class="section-title">Select a Crime Scene to Investigate</h2>
+            <form method="POST" action="{{ url_for('visit_scene_page') }}">
+                <div class="flex flex-col gap-4">
+                    {% for scene, details in unsolved_scenes.items() %}
+                        <div class="scene-card">
+                            <h3 class="scene-name">{{ scene }}</h3>
+                            <p class="scene-clue">Jumbled note: {{ details.jumbled }}</p>
+                            <input type="text" name="guess_{{ scene }}" placeholder="Unscramble the word..." class="text-input">
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+                    <button type="submit" class="btn btn-primary w-full">Submit Guess</button>
+                    <a href="{{ url_for('game') }}" class="btn btn-secondary w-full text-center">Go Back</a>
+                </div>
+            </form>
+
+        {% elif page == 'accuse' %}
+            <h2 class="section-title">Make Your Accusation</h2>
+            <p class="mb-6 text-center">You have enough evidence to point the finger. Who is the killer?</p>
+            <form method="POST" action="{{ url_for('make_accusation_page') }}">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {% for suspect in suspects %}
+                        <button type="submit" name="suspect_index" value="{{ loop.index - 1 }}" class="btn btn-secondary">
+                            {{ loop.index }}. {{ suspect.name }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
