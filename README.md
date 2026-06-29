@@ -68,6 +68,6 @@ Distributed under the MIT License. See LICENSE for more information.
 👤 Contact
 Vigneshwaran G - vignesh7026
 
-Project Link: https://github.com/vignesh7026/python-detective-game
+Project Link: [https://github.com/vignesh7026/python-detective-game](https://github.com/vignesh7026/detective-game/tree/main)
 
 "The world is full of obvious things which nobody by any chance ever observes." – Sherlock Holmes
