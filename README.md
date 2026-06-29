@@ -20,7 +20,7 @@ Getting Started
 Clone the repository:
 
 Bash
-git clone https://github.com/yourusername/python-detective-game.git
+git clone https://github.com/vignesh7026/python-detective-game.git
 Navigate into the project directory:
 
 Bash
@@ -66,8 +66,8 @@ Open a Pull Request
 Distributed under the MIT License. See LICENSE for more information.
 
 👤 Contact
-Vigneshwaran G - @yourgithub
+Vigneshwaran G - vignesh7026
 
-Project Link: https://github.com/yourusername/python-detective-game
+Project Link: https://github.com/vignesh7026/python-detective-game
 
 "The world is full of obvious things which nobody by any chance ever observes." – Sherlock Holmes
